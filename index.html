@@ -356,7 +356,7 @@
     <div class="view-switch">
       <div class="view-btn active" id="btnViewManifiesto">Manifiesto</div>
       <div class="view-btn" id="btnViewAnalytics">Análisis estadístico</div>
-      <div class="view-btn" id="btnViewPlanB">Control Plan B</div>
+      <div class="view-btn" id="btnViewPlanB">Control plan vigente</div>
     </div>
 
     <div id="viewManifiesto">
@@ -518,7 +518,7 @@
             <tbody id="planAjustesBody"></tbody>
           </table>
         </div>
-        <div class="table-note">Estas ciudades se despachan con la transportadora indicada, sin importar lo que diga el plan.</div>
+        <div class="table-note">En las ciudades que están en el plan vigente manda el plan; los ajustes solo se aplican a las ciudades que el plan no incluye.</div>
       </div>
     </div>
 
@@ -539,9 +539,12 @@ let carrierFilter = 'ALL';   // ALL | coordinadora | envia | transprensa (solo a
 let currentView = 'manifiesto'; // manifiesto | analytics | planb
 let planStatusFilter = 'ALL';   // ALL | CUMPLE | NO_CUMPLE
 
-// Plan B actualizado (hoja "Plan B - Ciudades" de Plan_transportadoras_por_ciudad_julio_2026_6.xlsx), incluido por defecto. Formato: [ciudad, transportadora, razón, tarifa Envía, tarifa Coordinadora, tarifa Transprensa]
-// Si subes un archivo de plan nuevo (hoja "Plan B - Ciudades"), reemplaza a este.
-const DEFAULT_PLAN = [["Cartagena","Coordinadora","Obligatoria",27892.0,44007.18,null],["Montería","Coordinadora","Obligatoria",37423.0,56943.18,null],["Sincelejo","Coordinadora","Obligatoria",34598.0,56943.18,null],["Arauca","Coordinadora","Más económica",114740.0,103280.0,null],["Santa Marta","Coordinadora","Obligatoria",35588.0,44007.18,null],["Villamaría","Coordinadora","Más económica",17540.0,16149.0,null],["Tolú","Coordinadora","Obligatoria",38571.0,56943.18,null],["Mocoa","Coordinadora","Más económica",114740.0,85610.0,null],["Albania","Coordinadora","Obligatoria",41392.0,103280.0,null],["Chinchiná","Coordinadora","Más económica",17540.0,16149.0,null],["San Carlos","Coordinadora","Más económica",114710.0,103280.0,null],["Cucutilla","Coordinadora","Más económica",184740.0,103280.0,null],["Riohacha","Coordinadora","Obligatoria",41422.0,69312.18,null],["Anapoima","Coordinadora","Más económica",114720.0,44016.0,null],["San Juan del Cesar","Coordinadora","Obligatoria",46480.0,69312.18,null],["La Mesa","Coordinadora","Más económica",30757.0,24255.0,null],["Málaga","Coordinadora","Más económica",114740.0,103280.0,null],["Puerto Asís","Coordinadora","Más económica",114740.0,103280.0,null],["Villa Nueva","Coordinadora","Obligatoria",38965.0,69312.18,null],["Bogotá","Envía","Obligatoria",17540.0,24246.18,null],["Bucaramanga","Envía","Más económica",27681.0,37560.18,null],["Medellín","Envía","Servicio (no se usa Transprensa)",17540.0,24246.18,null],["Cúcuta","Envía","Más económica",32763.0,44007.18,null],["Ibagué","Envía","Más económica",17540.0,24246.18,null],["Ocaña","Envía","Más económica",41422.0,56943.18,null],["Tunja","Envía","Más económica",33212.0,44007.18,null],["Floridablanca","Envía","Más económica",27681.0,37560.18,null],["Barranquilla","Envía","Más económica",26282.0,44007.18,null],["Envigado","Envía","Más económica",17540.0,24246.18,null],["Barrancabermeja","Envía","Más económica",41422.0,56943.18,null],["Yopal","Envía","Más económica",34809.0,56943.18,null],["Piedecuesta","Envía","Más económica",27681.0,37560.18,null],["Duitama","Envía","Más económica",31998.0,44007.18,null],["Neiva","Envía","Más económica",24540.0,44007.18,null],["Pitalito","Envía","Más económica",37423.0,56943.18,null],["San Gil","Envía","Más económica",41422.0,56943.18,null],["Caldas","Envía","Más económica",17540.0,24246.18,null],["Girón","Envía","Más económica",27681.0,37560.18,null],["Sogamoso","Envía","Más económica",37423.0,44007.18,null],["Aguachica","Envía","Más económica",41392.0,56943.18,null],["Valledupar","Envía","Más económica",36182.0,44007.18,null],["Cajicá","Envía","Más económica",19471.0,24246.18,null],["La Estrella","Envía","Más económica",17540.0,24246.18,null],["Pamplona","Envía","Más económica",44538.0,56943.18,null],["Socorro","Envía","Más económica",41422.0,56943.18,null],["Moniquirá","Envía","Más económica",37423.0,56943.18,null],["Mosquera","Envía","Más económica",17540.0,24246.18,null],["Barbosa","Envía","Más económica",37423.0,56943.18,null],["Girardot","Envía","Más económica",30757.0,44007.18,null],["Villavicencio","Envía","Más económica",31813.0,44007.18,null],["Girardota","Envía","Más económica",17540.0,24246.18,null],["Cota","Envía","Más económica",17540.0,24246.18,null],["Garzón","Envía","Más económica",37423.0,56943.18,null],["Chía","Envía","Más económica",17540.0,24246.18,null],["El Santuario","Envía","Más económica",20125.0,24246.18,null],["Tabio","Envía","Más económica",19444.0,24246.18,null],["Funza","Envía","Más económica",17540.0,24246.18,null],["Restrepo","Envía","Más económica",31813.0,69312.18,null],["Santuario","Envía","Más económica",18230.0,24255.0,null],["Florencia","Envía","Más económica",32743.0,56943.18,null],["Madrid","Envía","Más económica",17540.0,24246.18,null],["Sabaneta","Envía","Más económica",17540.0,24246.18,null],["Soacha","Envía","Más económica",17540.0,24246.18,null],["Villa del Rosario","Envía","Más económica",32763.0,44007.18,null],["Apartadó","Envía","Más económica",29661.0,44007.18,null],["Bello","Envía","Más económica",17540.0,24246.18,null],["Puerto Colombia","Envía","Más económica",35588.0,44007.18,null],["Campoalegre","Envía","Más económica",37423.0,44007.18,null],["Cantagallo","Envía","Más económica",55000.0,103280.0,null],["El Retiro","Envía","Más económica",18230.0,24246.18,null],["Facatativá","Envía","Más económica",19431.0,24246.18,null],["Magangué","Coordinadora","Más económica",38571.0,69312.18,null],["Marinilla","Envía","Más económica",18230.0,24246.18,null],["Matanza","Envía","Más económica",4000.0,4023.18,null],["Rionegro","Envía","Más económica",18230.0,24246.18,null],["Santander de Quilichao","Envía","Más económica",18355.0,28845.18,null],["Turbaco","Envía","Más económica",31045.0,44007.18,null],["Villa de Leyva","Envía","Más económica",33212.0,56943.18,null],["Zipaquirá","Envía","Más económica",19471.0,37560.18,null],["Aratoca","Envía","Más económica",55000.0,103280.0,null],["Barichara","Envía","Más económica",41422.0,69312.18,null],["Boyacá","Envía","Más económica",55000.0,103280.0,null],["Espinal","Envía","Más económica",25398.0,44007.18,null],["Itagüí","Envía","Más económica",17540.0,24246.18,null],["La Calera","Envía","Más económica",19471.0,37560.18,null],["Paipa","Envía","Más económica",37423.0,44007.18,null],["Pensilvania","Envía","Más económica",29120.0,103280.0,null],["Retiro","Envía","Más económica",20125.0,24246.18,null],["Sopó","Envía","Más económica",19471.0,24246.18,null],["Ubaté","Envía","Más económica",33212.0,44007.18,null],["Cali","Transprensa","Más económica",17540.0,24246.18,13914.0],["Pereira","Transprensa","Más económica",17540.0,16140.18,9242.0],["Popayán","Transprensa","Más económica",29654.0,28845.18,20314.0],["Manizales","Transprensa","Más económica",17540.0,16140.18,12490.0],["Cartago","Transprensa","Más económica",17540.0,16203.18,9242.0],["Armenia","Transprensa","Más económica",17540.0,16140.18,9690.0],["Dosquebradas","Transprensa","Más económica",17540.0,16140.18,9242.0],["Pasto","Transprensa","Más económica",33212.0,44007.18,25546.0],["Palmira","Transprensa","Más económica",17540.0,24246.18,13914.0],["Yumbo","Transprensa","Más económica",17540.0,24246.18,13914.0],["Jamundí","Transprensa","Más económica",17540.0,24246.18,13914.0],["Buga","Transprensa","Más económica",17540.0,24246.18,13914.0],["Ipiales","Transprensa","Más económica",35588.0,56943.18,27562.0],["Caicedonia","Transprensa","Más económica",17550.0,28845.18,15130.0],["Zaragoza","Transprensa","Más económica",11669.0,103280.0,9306.0],["Tuluá","Transprensa","Más económica",17167.0,24246.18,13914.0],["La Victoria","Transprensa","Más económica",17167.0,28845.18,14746.0],["Rozo","Transprensa","Más económica",24985.0,24246.18,13914.0],["El Cerrito","Transprensa","Más económica",18940.0,24246.18,14746.0],["Guacarí","Transprensa","Más económica",17540.0,24246.18,14746.0],["La Tebaida","Transprensa","Más económica",11676.0,16140.18,10490.0], ];
+// [MOD 1] PLAN VIGENTE (Plan_de_transportadoras_vigente_1.xlsx, hoja "Plan", actualizado el 22/11/2026, aplica desde dic. 2026).
+// Reemplaza al Plan B anterior. Formato: [ciudad, transportadora, razón, tarifa Envía, tarifa Coordinadora, tarifa Transprensa]
+// (este plan no trae tarifas). La razón se arma con las columnas "Obligatoria por servicio", "Nota" y "Cambio frente al plan anterior".
+// Si subes otro archivo de plan (hoja con columnas Transportadora y Ciudad), reemplaza a este.
+const DEFAULT_PLAN = [["Albania", "Coordinadora", "Obligatoria", null, null, null], ["Anapoima", "Coordinadora", "Coordinadora es la más barata a tarifa plena", null, null, null], ["Arauca", "Coordinadora", "Coordinadora es la más barata a tarifa plena", null, null, null], ["Cartagena", "Coordinadora", "Obligatoria", null, null, null], ["Chinchiná", "Coordinadora", "Coordinadora es la más barata a tarifa plena", null, null, null], ["Coveñas", "Coordinadora", "Obligatoria · Ciudad nueva", null, null, null], ["Cucutilla", "Coordinadora", "Coordinadora es la más barata a tarifa plena", null, null, null], ["La Mesa", "Coordinadora", "Coordinadora es la más barata a tarifa plena", null, null, null], ["Lorica", "Coordinadora", "Obligatoria · Ciudad nueva", null, null, null], ["Maicao", "Coordinadora", "Obligatoria", null, null, null], ["Mocoa", "Coordinadora", "Por confirmar con logística", null, null, null], ["Montería", "Coordinadora", "Obligatoria", null, null, null], ["Málaga", "Coordinadora", "Coordinadora es la más barata a tarifa plena", null, null, null], ["Puerto Asís", "Coordinadora", "Por confirmar con logística", null, null, null], ["Riohacha", "Coordinadora", "Obligatoria", null, null, null], ["Sahagún", "Coordinadora", "Obligatoria · Ciudad nueva", null, null, null], ["Sampués", "Coordinadora", "Obligatoria · Ciudad nueva", null, null, null], ["San Carlos", "Coordinadora", "Coordinadora es la más barata a tarifa plena", null, null, null], ["San Juan del Cesar", "Coordinadora", "Obligatoria", null, null, null], ["San Martín (Cesar)", "Coordinadora", "Obligatoria · Ciudad nueva", null, null, null], ["Santa Marta", "Coordinadora", "Obligatoria", null, null, null], ["Sincelejo", "Coordinadora", "Obligatoria", null, null, null], ["Tolú", "Coordinadora", "Obligatoria", null, null, null], ["Valledupar", "Coordinadora", "Obligatoria · Antes Envía", null, null, null], ["Villa Nueva", "Coordinadora", "Obligatoria", null, null, null], ["Villamaría", "Coordinadora", "Coordinadora es la más barata a tarifa plena", null, null, null], ["Armenia", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Buga", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Caicedonia", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Cali", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Cartago", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Dosquebradas", "Transprensa", "Obligatoria por confirmar", null, null, null], ["El Cerrito", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Guacarí", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Ipiales", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Jamundí", "Transprensa", "Obligatoria por confirmar · Por confirmar con logística", null, null, null], ["La Tebaida", "Transprensa", "Obligatoria por confirmar", null, null, null], ["La Victoria", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Palmira", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Pasto", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Pereira", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Popayán", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Quibdó", "Transprensa", "Obligatoria por confirmar · Por confirmar con logística · Ciudad nueva", null, null, null], ["Rozo", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Tuluá", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Tumaco", "Transprensa", "Obligatoria por confirmar · Por confirmar con logística · Ciudad nueva", null, null, null], ["Yumbo", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Zaragoza", "Transprensa", "Obligatoria por confirmar", null, null, null], ["Aguachica", "Envía", "", null, null, null], ["Apartadó", "Envía", "", null, null, null], ["Aratoca", "Envía", "", null, null, null], ["Barbosa", "Envía", "", null, null, null], ["Barichara", "Envía", "", null, null, null], ["Barrancabermeja", "Envía", "", null, null, null], ["Barranquilla", "Envía", "", null, null, null], ["Bello", "Envía", "", null, null, null], ["Bogotá", "Envía", "Obligatoria", null, null, null], ["Boyacá", "Envía", "", null, null, null], ["Bucaramanga", "Envía", "", null, null, null], ["Cajicá", "Envía", "", null, null, null], ["Caldas", "Envía", "", null, null, null], ["Campoalegre", "Envía", "", null, null, null], ["Cantagallo", "Envía", "", null, null, null], ["Chía", "Envía", "", null, null, null], ["Cota", "Envía", "", null, null, null], ["Cúcuta", "Envía", "", null, null, null], ["Duitama", "Envía", "", null, null, null], ["El Retiro", "Envía", "", null, null, null], ["El Santuario", "Envía", "", null, null, null], ["Envigado", "Envía", "", null, null, null], ["Espinal", "Envía", "", null, null, null], ["Facatativá", "Envía", "", null, null, null], ["Florencia", "Envía", "", null, null, null], ["Floridablanca", "Envía", "", null, null, null], ["Funza", "Envía", "", null, null, null], ["Garagoa", "Envía", "Ciudad nueva", null, null, null], ["Garzón", "Envía", "", null, null, null], ["Girardot", "Envía", "", null, null, null], ["Girardota", "Envía", "", null, null, null], ["Girón", "Envía", "", null, null, null], ["Ibagué", "Envía", "", null, null, null], ["Itagüí", "Envía", "", null, null, null], ["La Calera", "Envía", "", null, null, null], ["La Ceja", "Envía", "Ciudad nueva", null, null, null], ["La Estrella", "Envía", "", null, null, null], ["Madrid", "Envía", "", null, null, null], ["Magangué", "Envía", "", null, null, null], ["Manizales", "Envía", "Propuesto: servicio de Transprensa (logística) · Antes Transprensa", null, null, null], ["Marinilla", "Envía", "", null, null, null], ["Matanza", "Envía", "", null, null, null], ["Medellín", "Envía", "No va con Transprensa por servicio", null, null, null], ["Moniquirá", "Envía", "", null, null, null], ["Mosquera", "Envía", "", null, null, null], ["Neiva", "Envía", "", null, null, null], ["Ocaña", "Envía", "", null, null, null], ["Paipa", "Envía", "", null, null, null], ["Pamplona", "Envía", "", null, null, null], ["Pensilvania", "Envía", "", null, null, null], ["Piedecuesta", "Envía", "", null, null, null], ["Pitalito", "Envía", "", null, null, null], ["Puerto Colombia", "Envía", "", null, null, null], ["Restrepo", "Envía", "", null, null, null], ["Retiro", "Envía", "", null, null, null], ["Rionegro", "Envía", "", null, null, null], ["Sabaneta", "Envía", "", null, null, null], ["San Gil", "Envía", "", null, null, null], ["Santander de Quilichao", "Envía", "", null, null, null], ["Santuario", "Envía", "", null, null, null], ["Soacha", "Envía", "", null, null, null], ["Socorro", "Envía", "", null, null, null], ["Sogamoso", "Envía", "", null, null, null], ["Sopó", "Envía", "", null, null, null], ["Tabio", "Envía", "", null, null, null], ["Tunja", "Envía", "", null, null, null], ["Turbaco", "Envía", "", null, null, null], ["Ubaté", "Envía", "", null, null, null], ["Villa de Leyva", "Envía", "", null, null, null], ["Villa del Rosario", "Envía", "", null, null, null], ["Villavicencio", "Envía", "", null, null, null], ["Yopal", "Envía", "", null, null, null], ["Zipaquirá", "Envía", "", null, null, null]];
+const PLAN_NOMBRE = 'Plan de transportadoras vigente';
 let charts = {}; // referencias a instancias Chart.js para poder destruirlas al recargar
 
 function tieneFechaEntregaReal(r){
@@ -852,17 +855,32 @@ function classifyText(buf){
   throw new Error('No reconozco la estructura (se esperaba Coordinadora, Envía, Transprensa o el Plan B).');
 }
 
-// Hoja "Plan B - Ciudades" del archivo del plan de transportadoras
+// [MOD 2] Hoja del plan de transportadoras: "Plan" (plan vigente) o "Plan B - Ciudades" (plan anterior)
 function parsePlanSheet(sheet){
   const aoa = XLSX.utils.sheet_to_json(sheet, {header:1, raw:true, defval:null});
   let h = -1;
   for(let i = 0; i < Math.min(aoa.length, 20); i++){
     const l = (aoa[i] || []).map(c => c == null ? '' : String(c).trim());
-    if(l.includes('Ciudad') && l.includes('Transportadora')){ h = i; break; }
+    // fila de encabezados: tiene "Transportadora" y además "Ciudad" o alguna columna propia del plan
+    if(l.includes('Transportadora') && (l.includes('Ciudad') || l.includes('Obligatoria por servicio') || l.includes('Razón'))){ h = i; break; }
   }
   if(h < 0) return [];
   const labels = aoa[h].map(c => c == null ? '' : String(c).trim());
-  const iC = labels.indexOf('Ciudad'), iT = labels.indexOf('Transportadora'), iR = labels.indexOf('Razón');
+  const iT = labels.indexOf('Transportadora'), iR = labels.indexOf('Razón');
+  // si el encabezado "Ciudad" viene vacío (pasa en Plan_de_transportadoras_vigente_1.xlsx), la ciudad es la columna anterior a Transportadora
+  const iC = labels.indexOf('Ciudad') >= 0 ? labels.indexOf('Ciudad') : iT - 1;
+  if(iC < 0) return [];
+  const iO = labels.indexOf('Obligatoria por servicio'), iN = labels.indexOf('Nota'), iX = labels.indexOf('Cambio frente al plan anterior');
+  // razón: la columna "Razón" (plan anterior) o, si no existe, se arma con las columnas del plan vigente
+  const razonDe = r => {
+    if(iR >= 0 && r[iR] != null) return String(r[iR]).trim();
+    const t = v => v == null ? '' : String(v).trim();
+    const o = iO >= 0 ? t(r[iO]) : '', n = iN >= 0 ? t(r[iN]) : '', x = iX >= 0 ? t(r[iX]) : '';
+    let s = o === 'Sí' ? 'Obligatoria' : o === 'Por confirmar' ? 'Obligatoria por confirmar' : (n || '');
+    if(o !== 'No' && n) s += (s ? ' · ' : '') + n;
+    if(x) s += (s ? ' · ' : '') + x;
+    return s;
+  };
   const iE = labels.indexOf('Tarifa unit. Envía'), iCo = labels.indexOf('Tarifa unit. Coordinadora'), iTp = labels.indexOf('Tarifa unit. Transprensa');
   const tarifa = v => { const x = Number(v); return (v != null && isFinite(x) && x > 0) ? x : null; };
   const out = [];
@@ -871,7 +889,7 @@ function parsePlanSheet(sheet){
     const ciudad = r[iC] == null ? '' : String(r[iC]).trim();
     const carrier = r[iT] == null ? '' : String(r[iT]).trim();
     if(!ciudad || ciudad.toUpperCase() === 'TOTAL' || !carrier) continue;
-    out.push([ciudad, carrier, (iR >= 0 && r[iR] != null) ? String(r[iR]).trim() : '',
+    out.push([ciudad, carrier, razonDe(r),
               tarifa(iE >= 0 ? r[iE] : null), tarifa(iCo >= 0 ? r[iCo] : null), tarifa(iTp >= 0 ? r[iTp] : null)]);
   }
   return out;
@@ -879,10 +897,10 @@ function parsePlanSheet(sheet){
 
 // Detecta qué es el archivo por su contenido (no por el nombre): plan, Transprensa, Coordinadora o Envía
 function classifyWorkbook(wb){
-  if(wb.SheetNames.includes('Plan B - Ciudades')){
-    const ciudades = parsePlanSheet(wb.Sheets['Plan B - Ciudades']);
-    if(!ciudades.length) throw new Error('La hoja "Plan B - Ciudades" no tiene ciudades.');
-    return {type:'plan', ciudades};
+  // [MOD 2] archivo de plan: cualquier hoja con columnas de plan (Transportadora + Ciudad u Obligatoria por servicio)
+  for(const name of wb.SheetNames){
+    const ciudades = parsePlanSheet(wb.Sheets[name]);
+    if(ciudades.length) return {type:'plan', ciudades};
   }
   const sheet = wb.Sheets[wb.SheetNames[0]];
 
@@ -1004,7 +1022,7 @@ function resetManifestFilters(){
 }
 
 function renderLoadedFiles(){
-  const labels = {coordinadora:'Coordinadora', envia:'Envía', transprensa:'Transprensa', plan:'Plan B'};
+  const labels = {coordinadora:'Coordinadora', envia:'Envía', transprensa:'Transprensa', plan:'Plan'};
   const el = document.getElementById('loadedFiles');
   const chips = [];
   ['coordinadora', 'envia', 'transprensa', 'plan'].forEach(t => {
@@ -1585,12 +1603,11 @@ function planLookup(map, destino){
 }
 
 // AJUSTES AL PLAN: ciudades que se despachan con una transportadora definida por decisión del negocio.
-// Mandan sobre el plan (el incluido o el que se suba) y se van acumulando aquí, en el código.
+// [MOD 3] Con el plan vigente, MANDA EL PLAN: un ajuste solo se aplica si su ciudad no está en el plan
+// (hoy: Candelaria, La Unión y Santa Rosa del Sur). Los demás quedan como referencia en la tabla "Ajustes al plan".
 // Para agregar o cambiar una ciudad basta con sumar o editar una línea: [ciudad, transportadora, nota]
+// [MOD 5] Manizales, Villamaría y Valledupar salieron de los ajustes: su transportadora la define el plan vigente.
 const PLAN_AJUSTES = [
-  ['Manizales',  'Envía',        'Cambio confirmado: se despacha con Envía'],
-  ['Villamaría', 'Envía',        'Cambio confirmado: se despacha con Envía'],
-  ['Valledupar', 'Coordinadora', 'Cambio confirmado: se despacha con Coordinadora'],
   ['Candelaria', 'Transprensa',  'Cambio confirmado: se despacha con Transprensa'],
   ['Quibdó',     'Transprensa',  'Cambio confirmado: se despacha con Transprensa'],
   ['Magangué',   'Coordinadora', 'Cambio confirmado: se despacha con Coordinadora'],
@@ -1615,10 +1632,14 @@ const DESTINATARIOS_ESPECIALES = [
 
 function planBase(){ return DATA.plan ? DATA.plan.ciudades : DEFAULT_PLAN; }
 
+// [MOD 3] ajustes que se aplican: solo los de ciudades que no están en el plan
+function ajustesAplicables(){
+  const enPlan = new Set(planBase().map(p => normCity(p[0])));
+  return PLAN_AJUSTES.filter(a => !enPlan.has(normCity(a[0])));
+}
+
 function planList(){
-  const ajustadas = new Set(PLAN_AJUSTES.map(a => normCity(a[0])));
-  return planBase().filter(p => !ajustadas.has(normCity(p[0])))
-    .concat(PLAN_AJUSTES.map(a => [a[0], a[1], a[2], null, null, null, true]));
+  return planBase().concat(ajustesAplicables().map(a => [a[0], a[1], a[2], null, null, null, true]));
 }
 
 function planMap(){
@@ -1767,10 +1788,12 @@ function renderPlanAjustes(){
   const base = new Map(planBase().map(p => [normCity(p[0]), p[1]]));
   document.getElementById('planAjustesBody').innerHTML = PLAN_AJUSTES.map(a => {
     const oficial = base.get(normCity(a[0]));
+    // [MOD 3] se marca si el ajuste se aplica o si manda el plan
     const dice = oficial
-      ? carrierTagLg(oficial) + (normCity(oficial) === normCity(a[1]) ? '<span class="plan-sub">igual al ajuste</span>' : '')
+      ? carrierTagLg(oficial) + (normCity(oficial) === normCity(a[1]) ? '<span class="plan-sub">igual al ajuste</span>' : '<span class="plan-sub" style="color:var(--red)">distinto: manda el plan vigente</span>')
       : '<span class="muted">No está en el plan</span>';
-    return `<tr><td><b>${escapeHtml(a[0])}</b></td><td>${carrierTagLg(a[1])}</td><td>${dice}</td><td>${escapeHtml(a[2])}</td></tr>`;
+    const nota = oficial ? 'No se aplica (la ciudad está en el plan vigente). ' + a[2] : 'Se aplica: la ciudad no está en el plan vigente. ' + a[2];
+    return `<tr><td><b>${escapeHtml(a[0])}</b></td><td>${carrierTagLg(a[1])}</td><td>${dice}</td><td>${escapeHtml(nota)}</td></tr>`;
   }).join('');
 }
 
@@ -1795,11 +1818,11 @@ function renderPlanB(){
 
   // todas las transportadoras cargadas, aunque no tengan envíos en el rango elegido (así nunca desaparecen sin aviso)
   const carriers = ['Coordinadora', 'Envía', 'Transprensa'].filter(c => PLANB_ALL.some(x => x.t.carrier === c));
-  const planSrc = DATA.plan ? escapeHtml(DATA.plan.fileName) : 'Plan B actualizado (incluido en la app)';
+  const planSrc = DATA.plan ? escapeHtml(DATA.plan.fileName) : PLAN_NOMBRE + ' (incluido en la app)';  // [MOD 4]
   const rango = filtering ? ' · Rango: ' + (desde ? 'desde ' + fmtKey(desde) : '') + (desde && hasta ? ' ' : '') + (hasta ? 'hasta ' + fmtKey(hasta) : '') +
     (sinFecha ? ' (' + sinFecha + ' envíos sin fecha no se incluyen)' : '') : '';
   document.getElementById('planNote').innerHTML =
-    `<b>Se envió con</b>: la transportadora del archivo de donde sale el envío. <b>Debía ir con</b>: la que asigna el Plan B a ese destino; si el destino no está en el plan, se asigna a Envía.<br>` +
+    `<b>Se envió con</b>: la transportadora del archivo de donde sale el envío. <b>Debía ir con</b>: la que asigna el plan vigente a ese destino; si el destino no está en el plan, se asigna a Envía.<br>` +
     `<span class="muted">Plan: ${planSrc} · Revisados: ${carriers.map(c => c + ' (' + PLANB_ROWS.filter(x => x.t.carrier === c).length + ')').join(', ')}${rango}` +
     `${DATA.transprensa && DATA.transprensa.anuladas ? ' · ' + DATA.transprensa.anuladas + ' remesas anuladas de Transprensa no se cuentan' : ''}` +
     `${DATA.coordinadora && DATA.coordinadora.sobres ? ' · ' + DATA.coordinadora.sobres + ' sobres de Coordinadora (código 020) no se cuentan' : ''}` +
@@ -1915,7 +1938,7 @@ function downloadPlanBReport(){
   rows.push(['Informe de incumplimiento del Plan B']);
   rows.push(['Panorama S.A.S.']);
   rows.push(['Rango de fechas', (desde || hasta) ? ((desde ? 'desde ' + fmtKey(desde) : '') + (desde && hasta ? ' ' : '') + (hasta ? 'hasta ' + fmtKey(hasta) : '')) : 'Todas las fechas de los archivos']);
-  rows.push(['Plan usado', DATA.plan ? DATA.plan.fileName : 'Plan B actualizado']);
+  rows.push(['Plan usado', DATA.plan ? DATA.plan.fileName : PLAN_NOMBRE]);
   rows.push(['Regla', 'Cada destino va con la transportadora que asigna el Plan B; si el destino no está en el plan, va con Envía.']);
   rows.push(['Generado', new Date().toLocaleString('es-CO')]);
   rows.push([]);
@@ -1997,7 +2020,7 @@ function downloadPlanBPdf(){
   const fecha = p2(hoy.getDate()) + '/' + p2(hoy.getMonth() + 1) + '/' + hoy.getFullYear();
   const hora = p2(hoy.getHours()) + ':' + p2(hoy.getMinutes());
   const rangoTxt = (desde || hasta) ? ((desde ? 'desde ' + fmtKey(desde) : '') + (desde && hasta ? ' ' : '') + (hasta ? 'hasta ' + fmtKey(hasta) : '')) : 'Todas las fechas de los archivos';
-  const planTxt = DATA.plan ? DATA.plan.fileName : 'Plan B actualizado';
+  const planTxt = DATA.plan ? DATA.plan.fileName : PLAN_NOMBRE;
 
   const doc = new jsPDF({unit:'mm', format:'a4', orientation:'portrait'});
   doc.setProperties({title:'Informe de cumplimiento del Plan B', author:'Panorama S.A.S.', subject:'Control de despachos por transportadora'});
